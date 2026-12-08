@@ -2,14 +2,14 @@
 
 Path: `.saved/ops/<op>/reports/NN-<slug>.K.md`. K = attempt, from 1. Create `reports/` if missing. Style: [style.md](style.md).
 
-Always write a report. Never overwrite an earlier attempt. Exceptions: your own `in-progress` attempt, replaced by the final report, and a [re-block](#re-block), appended.
+Always write a report. Never overwrite an earlier attempt. Exception: your own `in-progress` attempt, replaced by the final report.
 
 Status:
 - `in-progress`: greenlit, executing. Written at go, frontmatter only, claims the order. Never final.
 - `done`: every STEP executed, every DONE WHEN check passes.
-- `partial`: changes made, then stopped, or a DONE WHEN check fails.
-- `blocked`: stopped before changing anything.
-- `refused`: commander declined the greenlight. Never for bookkeeping: rank, dependencies, retries, drafts and claims are greenlight warnings ([officer.md](officer.md)).
+- `partial`: changes made, then stopped by the commander, or a DONE WHEN check fails.
+- `blocked`: stopped by the commander before anything changed, questions still open.
+- `refused`: commander said stop at preflight. Never for bookkeeping: dependencies, retries, drafts and claims are preflight warnings ([officer.md](officer.md)).
 - `dropped`: commander retired the order, from any status but `done`. Only General writes it.
 
 ```markdown
@@ -22,7 +22,7 @@ order_rev: N
 order_sha: <first 12 hex of sha256 of order file>
 rank: <executing officer: soldier|captain|major; general for dropped>
 status: in-progress|done|partial|blocked|refused|dropped
-greenlit: yes|no|n/a
+greenlit: yes|no
 date: YYYY-MM-DD
 ---
 # DONE
@@ -35,34 +35,26 @@ date: YYYY-MM-DD
 # ASSUMPTIONS
 - <gray zone>: chose <X>. <why>.
 
+# ANSWERS
+- <question>: <commander's answer>. Recorded in DECISIONS.
+
 # OVERRIDES
-- <greenlight warning the commander's go overrode, verbatim>
+- <preflight warning the commander's go overrode, verbatim>
 
 # BLOCKERS
-- <what stopped>. Q: <exact question for commander>
+- <open question when the commander stopped the run>
 
 # DEVIATIONS
-- Step N: <what differed>. <why>.
+- Step N: <what differed>. <why, commander's ok>.
 
 # SUGGESTIONS
 - <useful extra not done, out of scope>
 ```
 
 - `order_sha`: `sha256sum <order> | cut -c1-12`.
-- `greenlit`: `yes` go given, `no` commander declined, `n/a` stopped before asking.
+- `greenlit`: `yes` go given, `no` commander said stop at preflight.
 - After writing: one line to commander, report path and status.
 - Stale `in-progress` (session died mid-run): commander deletes the attempt if nothing changed, else sets `status: partial` and adds BLOCKERS with the stop point. Then retry.
-
-## Re-block
-
-Officer blocks at assess ([officer.md](officer.md) step 6), latest attempt `blocked` or `partial`. Append to that attempt, no new one:
-- Frontmatter: `order_rev`, `order_sha`, `date` set to this run. `rank`, `status`, `greenlit` kept.
-- New REBLOCK section at the end. Newest holds current blockers. Earlier ones and BLOCKERS are history.
-
-```markdown
-# REBLOCK YYYY-MM-DD <your rank> rev <N>
-- <what stopped>. Q: <exact question for commander>
-```
 
 ## Dropped report
 

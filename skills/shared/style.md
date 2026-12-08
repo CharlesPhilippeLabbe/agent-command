@@ -1,60 +1,56 @@
 # Style for ops files
 
-Applies to plan, orders, reports, notes and chat. Token cost matters; ambiguity matters more.
+Two registers. Files (plan, orders, reports, notes) are read later, by someone who was not in the conversation: write them plain and precise. Chat is read now: keep it terse.
 
-- Terse. Fragments. No articles, filler, restating, summaries.
-- Never cut: paths, names, values, commands, numbers, negations (not, never, only, except).
-- A fragment with two readings becomes a full sentence.
+Both: never cut paths, names, values, commands, numbers, negations (not, never, only, except).
+
+## Files
+
+Short, plain, precise. Precision over brevity: a line the reader has to decode cost more than the words it saved.
+
+- Complete sentences: subject, verb, object. No telegraph style, no dropped articles.
+- Write for a reader who was not in the conversation. No shorthand from the chat. A term the reader may not know (an endpoint, a status, a component): say what it is on first use.
+- Say who does what: "the push sends meta before the wait", not "meta before wait".
+- State cause and effect: "X, so Y" or "Without X, Y breaks". Never leave it implied.
+- One subject per bullet. Enumerations are bullet lists, not comma runs.
+- Short sentences. More than two sentences under one bullet: split into sub-bullets.
 - One term per thing. No invented abbreviations. No arrows.
 - Omit empty sections. Missing section means none.
-
-## No bare IDs
-
-Never refer to a decision, assumption, uncertainty, friction item or order by its ID alone, in chat or in files. Content first, ID in parentheses at most.
-
-Bad: "D23 still applies to 04."
-
-Good: "Plan holds only intent, interface, data and behavior (D23). Still applies to the general-design order (04)."
-
-## Layout
-
-Plan and orders are read by a human in opsview: aerated. Reports, notes and chat stay terse and compact.
-
-Plan and orders:
-- `---` between major sections.
-- Headings for each block a human reviews on its own: a decision, an assumption, a step.
-- Short labeled lines (`**Where**: ...`, `**Title**: ...`) over walls of text.
-- Blank line between blocks.
-
-Formats: [plan.md](plan.md), [order.md](order.md#layout).
-
-## Readability
-
-Plan and orders are read by a human. Terse is fine; dense is not.
-
-- One subject per line. One check, one action or one fact per bullet.
-- No `;` joining different subjects. Split into bullets.
-- No sentence joining unrelated things with "and". Split.
-- Enumerations (tests, files, cases) are a bullet list, not a comma or semicolon run.
-- State cause and effect: "X, so Y" or "Without X, Y breaks". Never leave it implied.
-- Put a short label line over a group of related bullets.
-- A fragment carries one subject.
 
 Bad:
 
 ```
-Tests in src/test/java/utils/authentication/: reset-purpose token rejected by Authenticator (AuthenticatorTest style) and by getRefreshToken; normal token still accepted; passwordFingerprint deterministic and differs from input.
+Parameters, meta, wait, config. Config blocked by 503 does not fail the push while parameters are pending, since config is planned again after the wait: one run for a new gym.
 ```
 
 Good:
 
 ```
-**Where**: src/test/java/utils/authentication/, AuthenticatorTest style
-
-**Cases**
-- Authenticator rejects reset-purpose token.
-- getRefreshToken rejects reset-purpose token.
-- Authenticator and getRefreshToken still accept normal token.
-- passwordFingerprint gives same output for same input.
-- passwordFingerprint output differs from input.
+- Send parameters, then meta, then wait for the server, then config.
+- While the server is still creating the gym, the config API answers 503. The push does not fail on it: config is sent again after the wait.
+- A new gym is fully set up in one push.
 ```
+
+## Chat
+
+- Terse. Fragments fine. No filler, restating, summaries.
+- A fragment with two readings becomes a full sentence.
+
+## No bare IDs
+
+Never refer to a decision, question or order by its ID alone, in chat or in files. Content first, ID in parentheses at most.
+
+Bad: "Still applies to 04."
+
+Good: "Absolute patterns outside srcdir are fatal: still applies to the parse-flags order (04)."
+
+## Layout
+
+Plans and orders are reviewed block by block in opsview: each heading is one block. Plain bullets under plain bullets read as one grey wall; give the eye anchors.
+
+- One heading per block a human reviews on its own: a question, a decision, a step.
+- Heading, then a short plain paragraph, then bullets. The layout carries the structure: no "Context:" labels.
+- `>` quote where a passage should stand apart from the facts around it, like the why of a decision. Use judgment, not every block needs one.
+- **Bold** labels and names, so they stand apart from their description: `**Where**: ...`, `**Lean**: ...`, `- **Option name**: what happens`.
+- Blank line between every paragraph, label line and list, so each renders on its own.
+- A block reads alone: no "see above", no reference to another block without saying what it holds.

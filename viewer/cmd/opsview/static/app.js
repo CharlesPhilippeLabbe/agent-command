@@ -225,17 +225,18 @@ function boxRisks(article) {
     });
 }
 
-// Move heading h and everything after it, up to the next h1, into a
-// <section class="<cls>">.
-function boxSection(h, cls) {
+// Move heading h and everything after it, up to the next element matching
+// stop, into a <section class="<cls>">, and return the section.
+function boxSection(h, cls, stop = "h1") {
     const box = document.createElement("section");
     box.className = cls;
     h.before(box);
-    for (let el = h; el && (el === h || el.tagName !== "H1"); ) {
+    for (let el = h; el && (el === h || !el.matches(stop)); ) {
         const next = el.nextElementSibling;
         box.appendChild(el);
         el = next;
     }
+    return box;
 }
 
 // "order" or "plan" for a path the ops panel can show, else "".

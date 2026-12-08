@@ -5,7 +5,7 @@ Claude Code plugin: a chain of command for agent work.
 > [!WARNING]
 > AI-generated. This is my first vibe-coded project: the skills, templates and the opsview viewer were written with Claude Code. Read it before you rely on it.
 
-The **General** designs with you (the commander), has the **Scout** check the design against the code and the **Critic** review it, then plans and cuts orders. **Major**, **Captain** and **Soldier** execute orders, each asking you for one greenlight before executing, and file a report per attempt. The rank you give an order is how much control you keep over the AI's decisions.
+The **General** plans with you (the commander) and cuts orders; the **Scout** and the **Critic** give a second look on request. **Major**, **Captain** and **Soldier** execute orders: each first shows the assumptions it expects to take, you correct or say go. Execution is a joint effort: an officer's question pauses the work, not the order, and your answer becomes a plan decision. The officer you hand an order to is how much the AI decides alone.
 
 Goals: predictable decisions under uncertainty, traceability across sessions, low token cost.
 
@@ -41,46 +41,42 @@ claude --plugin-dir /path/to/agent-command
 
 ## Ranks
 
-| Skill | Implements | Gray zones | Greenlight shows | Takes orders of rank |
-|---|---|---|---|---|
-| `/ops:general` | never | questions everything, proposes alternatives, commander decides | one-line go: plan and orders are in opsview | n/a |
-| `/ops:scout` | never | none: verdicts with file:line evidence, decides nothing | n/a | a plan in `design`, or an order draft |
-| `/ops:critic` | never | none: one opsview note per finding | n/a | a plan in `design`, or an order draft |
-| `/ops:major` | yes | resolves all, logs each | expected assumptions | major, captain, soldier |
-| `/ops:captain` | yes | resolves minor, blocks on major or on more than 2 unlisted minor | gray zones and planned resolutions | captain, soldier |
-| `/ops:soldier` | yes | none: any ambiguity blocks | objective, files, steps | soldier |
+| Skill | Implements | Preflight shows | Gray zones during the run |
+|---|---|---|---|
+| `/ops:general` | never | n/a | questions everything, proposes alternatives, you decide |
+| `/ops:scout` | never | n/a | facts with file:line evidence, decides nothing |
+| `/ops:critic` | never | n/a | one opsview note per finding |
+| `/ops:major` | yes | every assumption it will take | decides, logs; asks only when it cannot go on alone |
+| `/ops:captain` | yes | minor assumptions, questions on major ones | minor: decides, logs. Major: asks you |
+| `/ops:soldier` | yes | questions only | asks you |
 
-General treats your answers as input, not gospel: it questions them until you mark one definitive. The plan holds only what you decide: intent, interface, data, behavior. Implementation detail lives in the orders.
+Any officer takes any order: you pick at handoff. Your answers, at preflight or along the way, go straight into the plan's DECISIONS, each with its why. A changed decision is edited in place, its old choice kept on a Was line.
 
-Rank is control: `soldier`, you take every decision. `captain`, the AI takes minor ones. `major`, the AI decides and you don't mind. Order drafts start at `major`; each refinement round pins one level more, until you stop it. Block risk is never a reason for a rank: the scout checks the code before anything is decided.
-
-Officers never refuse on bookkeeping. Wrong rank, dependency not done, order unchanged since the last attempt, dropped without a new rev, a draft, a stale `in-progress` claim: each shows as a warning in the greenlight, and your go overrides it. Plans and orders are aerated, one subject per line, so a human can review them in opsview.
+Officers never refuse on bookkeeping. Dependency not done, order unchanged since the last attempt, dropped without a new rev, a draft, a stale `in-progress` claim: each shows as a warning at preflight, and your go overrides it.
 
 ## Workflow
 
-1. `/ops:general <feature>`: codename, interview, recon. The General writes the design into `plan.md` (`status: design`): goal, assumptions, uncertainties, alternatives.
-2. Scout: `/ops:scout <op>`, or the General spawns it. It writes verdicts, friction points and new uncertainties into the plan.
-3. Design rounds: you pick alternatives and friction, the General drafts decisions, lists its 3 weakest points, the critic (`/ops:critic <op>`) leaves notes, you leave notes in [opsview](viewer/). Repeat until you approve the plan.
-4. Orders are drafted at `major` (`status: draft`). Refinement rounds pin one level more per order until you stop. Then you issue them.
-5. Hand each order to its rank, in any session: `/ops:captain .saved/ops/vacuum-robot/orders/02-schedule.md`. Officer shows warnings, asks for go, executes, reports.
-6. `/ops:general vacuum-robot`: debrief. Raises blockers and assumptions; ratified assumptions become plan decisions; answers go into the orders (rev bumped); follow-up orders go through drafting and refinement; dropped orders get a report from General; open notes get answered and resolved.
-7. Retry a revised order with the same handoff command. A `blocked` or `partial` order also retries unchanged under `/ops:captain` or `/ops:major` when its blockers fit that rank.
+No fixed rounds. `/ops:general <feature>` to start, `/ops:general <op>` to pick up where it stands.
+
+1. The General asks what and why, reads the code, writes `plan.md`: goal, open questions with options, decisions. You answer in chat or edit the plan.
+2. Second look on request: `/ops:scout <op>`, `/ops:critic <op>`. Your own notes from [opsview](viewer/).
+3. The General cuts orders as drafts, you review them in opsview, one go issues them.
+4. Hand each order to any officer, in any session: `/ops:captain .saved/ops/vacuum-robot/orders/02-schedule.md`. Preflight: warnings, objective, expected assumptions, questions. You correct, it records, you say go. It executes, asks when it must, verifies, reports.
+5. `/ops:general vacuum-robot`: debrief. Assumptions get ratified or overruled, open questions answered, orders revised or dropped, notes resolved.
 
 ## Files (in the target repo)
 
 ```
 .saved/ops/<operation>/
-  plan.md
-  orders/NN-<slug>.md       # edited only by commander or General; status: draft while refined, rev bumped once issued, logged in plan
-  reports/NN-<slug>.K.md    # attempt K, one per run; only an in-progress attempt is overwritten, by its final report; a re-block appends to the latest blocked or partial attempt
+  plan.md                   # goal, questions, decisions (officers add your answers), orders table
+  orders/NN-<slug>.md       # edited only by commander or General; status: draft until issued, rev bumped per edit after
+  reports/NN-<slug>.K.md    # attempt K, one per run; only an in-progress attempt is overwritten, by its final report
   notes/<target>.<hex>.md   # commander notes from opsview, critic notes (by: critic); open until General resolves
 ```
 
 `<operation>` is a two-word kebab-case codename only remotely related to the feature, e.g. `vacuum-robot` for an auto-clean feature.
 
-Report statuses: `in-progress` (written at go, replaced by the final report; claims the order), `done`, `partial`, `blocked`, `refused` (you declined the greenlight), `dropped` (written by General at debrief, commander's decision, carries the reason; officers warn until it gets a new rev).
-
-Orders carry `risk: low|medium|high` and, from `medium` up, a RISKS section; officers show both in the greenlight.
+Report statuses: `in-progress` (written at go, replaced by the final report; claims the order), `done`, `partial`, `blocked`, `refused` (you said stop at preflight), `dropped` (written by General at debrief, commander's decision, carries the reason; officers warn until it gets a new rev).
 
 Formats in [skills/shared/](skills/shared/): [plan](skills/shared/plan.md), [order](skills/shared/order.md), [report](skills/shared/report.md), [note](skills/shared/note.md), [style](skills/shared/style.md), shared [officer procedure](skills/shared/officer.md).
 

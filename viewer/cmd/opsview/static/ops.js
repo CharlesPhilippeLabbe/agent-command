@@ -151,7 +151,10 @@ document.addEventListener("htmx:afterSwap", (evt) => {
         panelToTop = false;
     }
     if (target.id === "ops") observeBoards(target);
-    if (target.id === "panel") placeNotes(target);
+    if (target.id === "panel") {
+        review(target); // first: block hashes are read before notes go in
+        placeNotes(target);
+    }
     markActive();
 });
 
@@ -302,7 +305,7 @@ function noteForm(data) {
 document.addEventListener("click", (evt) => {
     if (!document.body.hasAttribute("data-annotate")) return;
     const article = evt.target.closest("#panel article[data-path]");
-    if (!article || evt.target.closest("a, .note-card, .note-form, .note-row")) return;
+    if (!article || evt.target.closest("a, button, .note-card, .note-form, .note-row")) return;
     if (String(getSelection())) return;
     const block = evt.target.closest("[data-line]");
     if (!block || !article.contains(block)) return;
@@ -348,4 +351,142 @@ document.addEventListener("htmx:afterRequest", (evt) => {
     const form = evt.detail.elt;
     if (evt.target !== form) return;
     if (evt.detail.successful && form.matches?.(".note-form")) closeNoteForm(form);
+});
+
+// ---- review: seen and changed blocks ----------------------------------------
+
+// A plan or order is reviewed block by block: each heading starts a block
+// that runs to the next heading. The browser remembers, per file, a hash of
+// every block marked seen (localStorage, nothing on the server). On each
+// render a block is seen (its text was marked seen, under any heading, so a
+// renumbered step stays seen), changed (its heading was seen with other text)
+// or new; seen blocks fold to their heading, so a round shows only what moved.
+
+const REVIEW_HEADINGS = "h1, h2, h3";
+
+const REVIEW_STATES = {
+    new: { act: "seen", label: "new · seen", title: "Mark this block seen" },
+    changed: { act: "seen", label: "changed · seen", title: "Mark this block seen" },
+    seen: { act: "fold", label: "show", title: "Unfold this block" },
+};
+
+// The panel file's seen map, block key to text hash, loaded on each render.
+let seen = {};
+
+// review wraps the panel's plan or order into blocks and marks each one.
+function review(panel) {
+    const article = panel.querySelector("article[data-path]");
+    if (!article || !panelKind(article.dataset.path)) return;
+    const blocks = wrapBlocks(article);
+    if (!blocks.length) return;
+    try { seen = JSON.parse(localStorage.getItem("seen:" + article.dataset.path)) || {}; } catch (err) { seen = {}; }
+    const hashes = new Set(Object.values(seen));
+    for (const b of blocks) {
+        if (hashes.has(b.dataset.hash)) seen[b.dataset.block] = b.dataset.hash; // follows a renamed heading
+        markBlock(b, hashes);
+    }
+    const bar = document.createElement("div");
+    bar.className = "review-bar";
+    bar.innerHTML = '<span class="review-count"></span>' +
+        '<button type="button" class="btn-ghost review-btn" data-review="all">mark all seen</button>' +
+        '<button type="button" class="btn-ghost review-btn" data-review="reset">forget seen</button>';
+    article.before(bar);
+    countReview(article);
+}
+
+// wrapBlocks boxes each heading and what follows it, up to the next heading,
+// into a <section class="block">. A heading with nothing under it (a section
+// title over its ### blocks) has nothing to review and stays as is. The key
+// is the heading's text under its h1, numbered when it repeats; the hash is
+// of the block's text, whitespace collapsed, so reflowing a line is no change.
+function wrapBlocks(article) {
+    const blocks = [];
+    const used = {};
+    let h1 = "";
+    for (const h of article.querySelectorAll(REVIEW_HEADINGS)) {
+        const title = h.textContent.trim();
+        if (h.tagName === "H1") h1 = title;
+        const next = h.nextElementSibling;
+        if (!next || next.matches(REVIEW_HEADINGS)) continue;
+        let key = h.tagName === "H1" ? title : h1 + " / " + title;
+        used[key] = (used[key] || 0) + 1;
+        if (used[key] > 1) key += " #" + used[key];
+
+        const box = boxSection(h, "block", REVIEW_HEADINGS);
+        box.dataset.block = key;
+        box.dataset.hash = hash(box.textContent.replace(/\s+/g, " ").trim());
+        blocks.push(box);
+    }
+    return blocks;
+}
+
+// hash: cyrb53, short enough to keep one per block in localStorage.
+function hash(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) {
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+
+// markBlock sets the block's state and gives its heading the matching
+// button: mark seen, or fold and unfold. hashes: every hash in seen.
+function markBlock(box, hashes) {
+    const state = hashes.has(box.dataset.hash) ? "seen" : Object.hasOwn(seen, box.dataset.block) ? "changed" : "new";
+    const s = REVIEW_STATES[state];
+    box.dataset.state = state;
+    box.classList.remove("open");
+    const h = box.firstElementChild;
+    h.querySelector(".review-btn")?.remove();
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn-ghost review-btn";
+    btn.dataset.review = s.act;
+    btn.textContent = s.label;
+    btn.title = s.title;
+    h.prepend(btn); // first, so its float sits top-right of a wrapping heading
+}
+
+function countReview(article) {
+    const n = { new: 0, changed: 0, seen: 0 };
+    for (const b of article.querySelectorAll(".block")) n[b.dataset.state]++;
+    const parts = [];
+    if (n.new) parts.push(n.new + " new");
+    if (n.changed) parts.push(n.changed + " changed");
+    parts.push(n.seen + " seen");
+    article.parentElement.querySelector(".review-count").textContent = parts.join(" · ");
+}
+
+// saveSeen keeps only the keys of blocks still in the file, so renamed and
+// removed headings don't pile up.
+function saveSeen(article) {
+    const kept = {};
+    for (const b of article.querySelectorAll(".block")) {
+        if (Object.hasOwn(seen, b.dataset.block)) kept[b.dataset.block] = seen[b.dataset.block];
+    }
+    seen = kept;
+    try { localStorage.setItem("seen:" + article.dataset.path, JSON.stringify(kept)); } catch (err) {}
+}
+
+document.addEventListener("click", (evt) => {
+    const btn = evt.target.closest("#panel .review-btn");
+    if (!btn) return;
+    const box = btn.closest(".block");
+    if (btn.dataset.review === "fold") {
+        box.classList.toggle("open");
+        btn.textContent = box.classList.contains("open") ? "hide" : "show";
+        return;
+    }
+    const article = btn.closest("#panel").querySelector("article[data-path]");
+    const boxes = btn.dataset.review === "seen" ? [box] : article.querySelectorAll(".block");
+    if (btn.dataset.review === "reset") seen = {};
+    else for (const b of boxes) seen[b.dataset.block] = b.dataset.hash;
+    const hashes = new Set(Object.values(seen));
+    for (const b of boxes) markBlock(b, hashes);
+    saveSeen(article);
+    countReview(article);
 });

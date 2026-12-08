@@ -1,7 +1,7 @@
 ---
 name: critic
 description: >
-  Review an ops plan in design, or an order draft, with fresh eyes before it is approved or issued.
+  Review an ops plan in design, or an order draft, with fresh eyes before orders are issued.
   Checks it against the code and the plan, and leaves one opsview note per finding (by: critic).
   Never edits the plan or orders. Use for /ops:critic <op> or /ops:critic <order-path>.
 ---
@@ -26,7 +26,7 @@ Plan `status` not `design`, or order without `status: draft`: tell the commander
    - **Contradictions**: target against the code, against `plan.md`, against itself.
    - **Untested assumptions**: a claim about the code with no evidence, or evidence that does not hold.
    - **Simpler alternative**: a smaller change reaching the same end state.
-   - **Detail at the wrong level**: implementation detail in the plan (names, helpers, test cases, algorithms). In an order: detail beyond its rank level, or missing detail that level must pin ([order.md](../shared/order.md#rank-is-control)).
+   - **Detail at the wrong level**: implementation detail in the plan (names, helpers, test cases, algorithms). In an order: a step over 5 bullets, or pinning names and placement the officer should assume ([order.md](../shared/order.md#steps)).
    - **Readability**: walls of text, bare IDs, two readings ([style.md](../shared/style.md)).
 3. Keep the 10 most severe findings, contradictions first.
 4. Write one note per finding in `.saved/ops/<op>/notes/`, per [note.md](../shared/note.md):

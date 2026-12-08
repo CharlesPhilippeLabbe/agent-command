@@ -403,7 +403,7 @@ body {
 .md h1, .md h2, .md h3 { font-family: var(--font-mono); letter-spacing: var(--tracking-tight); }
 .md h1 { font-size: var(--text-2xl); }
 .md h2 { font-size: var(--text-xl); border-bottom: var(--rule); padding-bottom: var(--space-2xs); margin-top: var(--space-2xl); }
-.md h3 { font-size: var(--text-base); }
+.md h3 { font-size: var(--text-lg); }
 .md code {
   padding: var(--space-3xs) var(--space-2xs);
   border-radius: var(--radius-sm);
@@ -980,3 +980,36 @@ body[data-annotate] #panel article [data-line] { cursor: pointer; }
   }
   body[data-panel-size="full"] #panel { border-radius: 0; }
 }
+
+/* ---- review: seen and changed blocks (ops.js) ---------------------------- */
+
+.review-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  margin: var(--space-md) 0;
+  font: var(--text-xs) var(--font-mono);
+  color: var(--muted);
+}
+.review-bar .review-count { margin-right: auto; }
+
+.md .block {
+  margin: var(--space-sm) 0;
+  padding: 0 var(--space-md);
+  border-left: var(--border-w-accent) solid transparent;
+}
+.md .block[data-state="changed"] { border-left-color: var(--info); }
+.md .block[data-state="seen"] > :first-child { opacity: var(--dim); }
+.md .block[data-state="seen"]:not(.open) > :not(:first-child) { display: none; }
+
+/* the review button floats right in the heading, so the heading's text and
+   inline code keep their normal flow */
+.md .review-btn { float: right; margin-left: var(--space-sm); font-weight: var(--weight-regular); }
+.md .block:not([data-state="seen"]) .review-btn { color: var(--info); }
+
+/* blocks in a row (questions, decisions, steps) are split by one rule: it
+   replaces the h2 underline and an author's closing --- */
+.md .block + .block { margin-top: var(--space-2xl); padding-top: var(--space-sm); border-top: var(--rule); }
+.md .block + .block > :first-child { margin-top: var(--space-sm); }
+.md .block > h2 { border-bottom: none; }
+.md .block > hr:last-child { display: none; }

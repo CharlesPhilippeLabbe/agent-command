@@ -125,7 +125,7 @@
     </div>
     <div class="slug">{{slug}}</div>
     <div class="card-meta">
-      {{rank}} · rev {{rev}}{{#stale}} · <span class="stale">revised</span>{{/stale}}{{#reports.length}} · {{reports.length}} report(s){{/reports.length}}
+      {{#rank}}{{rank}} · {{/rank}}rev {{rev}}{{#stale}} · <span class="stale">revised</span>{{/stale}}{{#reports.length}} · {{reports.length}} report(s){{/reports.length}}
     </div>
     {{#risk}}<div class="risk-line"><span class="risk risk-{{risk}}">{{risk}} risk</span></div>{{/risk}}
   </a>
@@ -203,7 +203,7 @@
   {{^report}}{{#order}}
   <table class="data-table meta">
     <tbody>
-      <tr class="row"><td>rank</td><td>{{rank}}</td></tr>
+      {{#rank}}<tr class="row"><td>rank</td><td>{{rank}}</td></tr>{{/rank}}
       {{#risk}}<tr class="row"><td>risk</td><td><span class="risk risk-{{risk}}">{{risk}}</span></td></tr>{{/risk}}
       <tr class="row"><td>rev</td><td>{{rev}}{{#stale}} (revised since last report){{/stale}}</td></tr>
       <tr class="row"><td>depends</td><td>{{#depends}}{{.}} {{/depends}}{{^depends}}-{{/depends}}</td></tr>

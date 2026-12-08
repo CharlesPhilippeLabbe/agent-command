@@ -14,7 +14,7 @@ Formats the ops skills link to. Each file is the only source for its format.
 | File | Defines |
 |---|---|
 | [plan.md](plan.md) | `.saved/ops/<op>/plan.md`, written by the General, scout verdicts by the scout |
-| [order.md](order.md) | `orders/NN-<slug>.md`: rank, risk, steps, done-when |
+| [order.md](order.md) | `orders/NN-<slug>.md`: objective, scope, steps, done-when |
 | [report.md](report.md) | `reports/NN-<slug>.K.md`: officer attempt reports |
 | [note.md](note.md) | `notes/*.md`: commander notes from opsview, critic notes |
 | [officer.md](officer.md) | Rules common to major, captain, soldier |

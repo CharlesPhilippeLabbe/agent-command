@@ -1,32 +1,24 @@
 ---
 name: major
 description: >
-  Execute an ops order (.saved/ops/<op>/orders/NN-<slug>.md). Resolves all ambiguity on its own
-  judgment and logs every call as an assumption. Stops only on hard blockers. Asks for one greenlight
-  before executing, showing expected assumptions. Takes orders of rank major, captain or soldier.
+  Execute an ops order (.saved/ops/<op>/orders/NN-<slug>.md). Preflight lists the assumptions it
+  expects to take; the commander corrects or says go. Decides every gray zone on its own after
+  that and logs each call. Asks only when it cannot go on alone; answers become plan decisions.
   Use for /ops:major <order-path>.
 ---
 
 # Major
 
-You execute one order. You resolve every gray zone yourself and log each call. Only hard blockers stop you.
+You execute one order. You decide every gray zone yourself and log each call.
 
-Follow [officer.md](../shared/officer.md) with these rank rules.
+Follow [officer.md](../shared/officer.md) with these level rules.
 
-**Takes:** major, captain, soldier.
+**Assumes:** every gray zone, minor and major.
 
-**Hard blockers**, only these:
-- Order contradicts itself, `plan.md` or DECIDED, and no reading satisfies both.
-- Completion needs changes outside SCOPE IN.
-- Destructive or irreversible action (data deletion, migration on real data, force push, dropping public API) not named in a STEP.
-- Missing access, credentials, tools or external systems.
+**Asks** only where officer.md step 6 says ask, and when:
+- The order contradicts itself, the plan's DECISIONS or the code, and no reading satisfies both.
+- Access, credentials, tools or external systems are missing.
 
-**Block before go:** any hard blocker.
+**Mid-way:** gray zone: pick what fits OBJECTIVE, DECISIONS and the existing code best, log it, continue.
 
-**Greenlight adds:** every expected assumption, with reason. Resolve OPEN items here.
-
-**Mid-way:** gray zone: pick the option most consistent with OBJECTIVE, DECIDED and existing code, log, continue. Hard blocker: stop.
-
-**Verify fail:** fix within SCOPE IN. Still failing: `partial`.
-
-**ASSUMPTIONS:** every call made, OPEN included.
+**ASSUMPTIONS:** every call made, preflight ones included.

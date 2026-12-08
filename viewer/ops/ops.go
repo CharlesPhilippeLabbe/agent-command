@@ -74,7 +74,7 @@ type Order struct {
 	Op      string `yaml:"op" json:"op"`
 	Order   Num    `yaml:"order" json:"order"`
 	Slug    string `yaml:"slug" json:"slug"`
-	Rank    string `yaml:"rank" json:"rank"`
+	Rank    string `yaml:"rank" json:"rank"` // optional: the officer is picked at handoff
 	Risk    string `yaml:"risk" json:"risk"` // optional
 	Rev     int    `yaml:"rev" json:"rev"`
 	Depends []Num  `yaml:"depends" json:"depends"`
@@ -357,7 +357,7 @@ func (o *Order) check(op string) (msgs []string) {
 	if o.Op != op {
 		msgs = append(msgs, fmt.Sprintf("op %q, directory is %q", o.Op, op))
 	}
-	if !slices.Contains(ranks, o.Rank) {
+	if o.Rank != "" && !slices.Contains(ranks, o.Rank) {
 		msgs = append(msgs, fmt.Sprintf("unknown rank %q", o.Rank))
 	}
 	if o.Risk != "" && !slices.Contains(risks, o.Risk) {

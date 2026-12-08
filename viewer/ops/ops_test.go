@@ -18,7 +18,7 @@ func fixture() fstest.MapFS {
 		dir + "/plan.md":              file("---\nop: vacuum-robot\nstatus: active\ncreated: 2026-10-20\n---\n# GOAL\nPLAN BODY\n"),
 		dir + "/orders/01-base.md":    file("---\nop: vacuum-robot\norder: 01\nslug: base\nrank: soldier\nrev: 1\n---\nORDER BODY\n"),
 		dir + "/orders/02-api.md":     file("---\nop: vacuum-robot\norder: 02\nslug: api\nrank: captain\nrisk: medium\nrev: 2\ndepends: [01]\n---\nORDER BODY\n\n# RISKS\n- RISK BODY\n"),
-		dir + "/orders/08-ui.md":      file("---\nop: vacuum-robot\norder: 08\nslug: ui\nrank: major\nrev: 1\ndepends: [01, 02]\n---\nORDER BODY\n"),
+		dir + "/orders/08-ui.md":      file("---\nop: vacuum-robot\norder: 08\nslug: ui\nrev: 1\ndepends: [01, 02]\n---\nORDER BODY\n"),
 		dir + "/reports/01-base.1.md": file("---\nop: vacuum-robot\norder: 01\nslug: base\nattempt: 1\norder_rev: 1\norder_sha: aaa\nrank: soldier\nstatus: blocked\ngreenlit: n/a\ndate: 2026-10-21\n---\nREPORT BODY\n"),
 		dir + "/reports/01-base.2.md": file("---\nop: vacuum-robot\norder: 01\nslug: base\nattempt: 2\norder_rev: 1\norder_sha: bbb\nrank: soldier\nstatus: done\ngreenlit: yes\ndate: 2026-10-22\n---\nREPORT BODY\n"),
 		dir + "/reports/02-api.1.md":  file("---\nop: vacuum-robot\norder: 02\nslug: api\nattempt: 1\norder_rev: 1\norder_sha: ccc\nrank: captain\nstatus: partial\ngreenlit: yes\ndate: 2026-10-23\n---\nREPORT BODY\n"),
