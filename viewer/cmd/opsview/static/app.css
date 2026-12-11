@@ -1000,7 +1000,9 @@ body[data-annotate] #panel article [data-line] { cursor: pointer; }
 }
 .md .block[data-state="changed"] { border-left-color: var(--info); }
 .md .block[data-state="seen"] > :first-child { opacity: var(--dim); }
-.md .block[data-state="seen"]:not(.open) > :not(:first-child) { display: none; }
+/* A seen block with a note or note form on it stays unfolded: notes need reading. */
+.md .block[data-state="seen"]:not(.open):not(:has(.note-card, .note-form)) > :not(:first-child) { display: none; }
+.md .block:has(.note-card, .note-form) .review-btn[data-review="fold"] { display: none; }
 
 /* the review button floats right in the heading, so the heading's text and
    inline code keep their normal flow */
