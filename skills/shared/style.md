@@ -2,7 +2,10 @@
 
 Two registers. Files (plan, orders, reports, notes) are read later, by someone who was not in the conversation: write them plain and precise. Chat is read now: keep it terse.
 
-Both: never cut paths, names, values, commands, numbers, negations (not, never, only, except).
+Both:
+
+- Never cut paths, names, values, commands, numbers, negations (not, never, only, except).
+- A concept named by two or more words is written in italics, every time, so it reads as one term: "*report generation* runs after the loop", not "report generation runs after the loop", where "report" can read as a verb. Code names stay in backticks.
 
 ## Files
 
